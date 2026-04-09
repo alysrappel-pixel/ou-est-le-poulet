@@ -3,343 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🐔 Où Est Le Poulet? — Pub Map</title>
+<title>🐔 Où Est Le Poulet?</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  :root {
-    --yolk: #F5C842;
-    --red: #E8382A;
-    --cream: #FDF6E3;
-    --brown: #3D2B1F;
-    --feather: #F9EDD0;
-  }
-
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--brown);
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+  :root { --yolk: #FFD93D; --brown: #2C1810; --dark: #1a0f0a; --feather: #FFE8B0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--dark); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
 
   header {
-    background: var(--brown);
-    padding: 10px 16px 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-    border-bottom: 3px solid var(--yolk);
+    background: var(--brown); padding: 0 16px; height: 56px;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    border-bottom: 3px solid var(--yolk); position: relative; overflow: hidden;
   }
-
-  .header-chicken {
-    font-size: 2rem;
-    animation: strut 1.5s ease-in-out infinite;
-    display: inline-block;
+  header::before {
+    content: '🐔🥚🪶🐔🥚🪶🐔🥚🪶🐔🥚🪶🐔🥚🪶🐔🥚🪶🐔🥚🪶🐔🥚🪶';
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    font-size: 1.3rem; opacity: 0.06; letter-spacing: 6px; line-height: 56px; white-space: nowrap; pointer-events: none;
   }
-
+  .chick { font-size: 2rem; animation: strut 1.4s ease-in-out infinite; display: inline-block; position: relative; z-index: 1; }
   @keyframes strut {
-    0%, 100% { transform: rotate(-5deg) translateY(0); }
-    50% { transform: rotate(5deg) translateY(-3px); }
+    0%,100% { transform: rotate(-8deg) scaleX(1); }
+    49% { transform: rotate(8deg) scaleX(1); }
+    50% { transform: rotate(8deg) scaleX(-1); }
+    99% { transform: rotate(-8deg) scaleX(-1); }
   }
+  .htxt { position: relative; z-index: 1; }
+  .htxt h1 { font-family: 'Boogaloo', cursive; font-size: 1.5rem; color: var(--yolk); letter-spacing: 1px; line-height: 1; text-shadow: 2px 2px 0 rgba(0,0,0,0.5); }
+  .htxt p { font-size: 0.67rem; color: var(--feather); opacity: 0.8; margin-top: 1px; }
+  .hright { margin-left: auto; display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+  .pill { background: rgba(255,217,61,0.12); border: 1.5px solid var(--yolk); border-radius: 20px; padding: 3px 10px; font-size: 0.7rem; color: var(--yolk); font-weight: 600; white-space: nowrap; }
+  .leg { display: flex; gap: 10px; align-items: center; }
+  .li { display: flex; align-items: center; gap: 4px; font-size: 0.65rem; color: var(--feather); opacity: 0.75; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.3); }
+  .hq-dot { background: #4ade80; } .pub-dot { background: var(--yolk); }
 
-  .header-text h1 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1.5rem;
-    color: var(--yolk);
-    letter-spacing: 2px;
-    line-height: 1;
-  }
+  #map { flex: 1; width: 100%; }
 
-  .header-text p {
-    font-size: 0.72rem;
-    color: var(--feather);
-    opacity: 0.8;
-    margin-top: 2px;
-  }
-
-  .legend {
-    display: flex;
-    gap: 12px;
-    margin-left: auto;
-    align-items: center;
-    flex-shrink: 0;
-  }
-
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.7rem;
-    color: var(--feather);
-    white-space: nowrap;
-  }
-
-  .legend-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-
-  .dot-start { background: #4CAF50; border: 2px solid #fff; }
-  .dot-pub { background: var(--yolk); border: 2px solid #fff; }
-
-  #map {
-    flex: 1;
-    width: 100%;
-  }
-
-  /* Custom marker styles */
-  .marker-start {
-    background: #4CAF50;
-    border: 3px solid white;
-    border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-  }
-
-  .pub-marker {
-    font-size: 22px;
-    line-height: 1;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-    cursor: pointer;
-    transition: transform 0.15s ease;
-  }
-
-  .pub-marker:hover { transform: scale(1.3); }
-
-  /* Popup styles */
-  .leaflet-popup-content-wrapper {
-    background: var(--brown);
-    color: var(--feather);
-    border-radius: 10px;
-    border: 2px solid var(--yolk);
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-  }
-
+  .leaflet-popup-content-wrapper { background: var(--brown); color: var(--feather); border-radius: 12px; border: 2px solid var(--yolk); box-shadow: 0 8px 30px rgba(0,0,0,0.7); padding: 0; }
   .leaflet-popup-tip { background: var(--brown); }
-  .leaflet-popup-content { margin: 12px 14px; min-width: 180px; }
+  .leaflet-popup-content { margin: 0; min-width: 170px; max-width: 220px; }
+  .pi { padding: 12px 14px 8px; }
+  .pe { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+  .pn { font-family: 'Boogaloo', cursive; font-size: 1.15rem; color: var(--yolk); letter-spacing: 0.5px; line-height: 1.2; }
+  .pn.hq { color: #4ade80; }
+  .pa { font-size: 0.67rem; color: var(--feather); opacity: 0.6; margin-top: 3px; line-height: 1.4; }
+  .pb { display: block; margin-top: 8px; background: var(--yolk); color: var(--brown); font-size: 0.7rem; font-weight: 700; padding: 6px 0; border-radius: 0 0 10px 10px; text-decoration: none; text-align: center; letter-spacing: 0.5px; transition: opacity 0.15s; }
+  .pb:hover { opacity: 0.85; }
+  .pb.hq { background: #4ade80; }
+  .leaflet-popup-close-button { color: var(--yolk) !important; font-size: 18px !important; right: 6px !important; top: 4px !important; }
 
-  .popup-name {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1.15rem;
-    color: var(--yolk);
-    letter-spacing: 1px;
-    line-height: 1.2;
-  }
+  .hint { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(44,24,16,0.92); border: 1.5px solid rgba(255,217,61,0.4); color: var(--yolk); font-family: 'Boogaloo', cursive; font-size: 0.9rem; letter-spacing: 0.5px; padding: 6px 16px; border-radius: 30px; z-index: 1000; pointer-events: none; box-shadow: 0 4px 20px rgba(0,0,0,0.5); white-space: nowrap; }
 
-  .popup-addr {
-    font-size: 0.72rem;
-    color: var(--feather);
-    opacity: 0.75;
-    margin-top: 3px;
-    line-height: 1.4;
-  }
-
-  .popup-note {
-    font-size: 0.75rem;
-    color: var(--feather);
-    margin-top: 6px;
-    line-height: 1.4;
-    border-top: 1px solid rgba(245,200,66,0.3);
-    padding-top: 6px;
-  }
-
-  .popup-maps {
-    display: inline-block;
-    margin-top: 8px;
-    background: var(--yolk);
-    color: var(--brown);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 20px;
-    text-decoration: none;
-    transition: opacity 0.15s;
-  }
-  .popup-maps:hover { opacity: 0.85; }
-
-  .popup-start .popup-name { color: #4CAF50; }
-
-  /* feather decoration */
-  .feather-bg {
-    position: fixed;
-    bottom: 10px;
-    right: 12px;
-    font-size: 4rem;
-    opacity: 0.07;
-    pointer-events: none;
-    animation: float 4s ease-in-out infinite;
-    z-index: 999;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-8px) rotate(5deg); }
-  }
-
-  .counter {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: var(--brown);
-    border: 2px solid var(--yolk);
-    color: var(--yolk);
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 0.85rem;
-    letter-spacing: 1px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    z-index: 1000;
-    pointer-events: none;
-  }
-
-  @media (max-width: 500px) {
-    .legend { display: none; }
-    .header-text h1 { font-size: 1.2rem; }
-    .header-text p { display: none; }
-  }
+  @media (max-width: 500px) { .leg { display: none; } .htxt p { display: none; } .htxt h1 { font-size: 1.2rem; } .hint { font-size: 0.8rem; } }
 </style>
 </head>
 <body>
-
 <header>
-  <span class="header-chicken">🐔</span>
-  <div class="header-text">
+  <span class="chick">🐔</span>
+  <div class="htxt">
     <h1>Où Est Le Poulet?</h1>
-    <p>Growth Social · Friday 10 April · Kicks off 4pm · Find the Chicken! 🥚</p>
+    <p>Growth Social · Friday · 4pm kick-off · Find the Chicken 🥚</p>
   </div>
-  <div class="legend">
-    <div class="legend-item">
-      <div class="legend-dot dot-start"></div>
-      <span>Start (Zima HQ)</span>
+  <div class="hright">
+    <div class="leg">
+      <div class="li"><div class="dot hq-dot"></div> Start</div>
+      <div class="li"><div class="dot pub-dot"></div> Pub</div>
     </div>
-    <div class="legend-item">
-      <div class="legend-dot dot-pub"></div>
-      <span>Pub</span>
-    </div>
+    <div class="pill" id="pc">🍺 — PUBS</div>
   </div>
 </header>
-
-<div style="position:relative; flex:1; display:flex; flex-direction:column;">
+<div style="position:relative;flex:1;display:flex;flex-direction:column;">
   <div id="map"></div>
-  <div class="counter">🍺 30 PUBS</div>
+  <div class="hint">🐔 tap a pub · bonne chance</div>
 </div>
-
-<div class="feather-bg">🪶</div>
-
-<script>
-// Load Leaflet from unpkg, fallback to cdnjs
-(function() {
-  var s = document.createElement('script');
-  s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-  s.onerror = function() {
-    var s2 = document.createElement('script');
-    s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
-    document.head.appendChild(s2);
-  };
-  document.head.appendChild(s);
-})();
-</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 window.addEventListener('load', function() {
-const map = L.map('map', {
-  center: [51.5255, -0.0800],
-  zoom: 15,
-  zoomControl: true
-});
+  const map = L.map('map', { center: [51.5252, -0.0900], zoom: 14, zoomControl: true, attributionControl: false });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '© OpenStreetMap © CARTO',
-  maxZoom: 19
-}).addTo(map);
-
-// Starting point marker
-const startIcon = L.divIcon({
-  html: '<div style="background:#4CAF50;border:3px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 2px 8px rgba(0,0,0,0.5);"></div>',
-  iconSize: [20, 20],
-  iconAnchor: [10, 10],
-  className: ''
-});
-
-// Pub marker
-function pubIcon(emoji) {
-  return L.divIcon({
-    html: `<div class="pub-marker">${emoji}</div>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -14],
-    className: ''
+  const hqIcon = L.divIcon({
+    html: `<div style="background:#4ade80;border:3px solid white;border-radius:50%;width:22px;height:22px;box-shadow:0 0 14px rgba(74,222,128,0.7),0 2px 8px rgba(0,0,0,0.5);"></div>`,
+    iconSize:[22,22], iconAnchor:[11,11], className:''
   });
-}
 
-// Start
-L.marker([51.5241, -0.0882], { icon: startIcon })
-  .addTo(map)
-  .bindPopup(`
-    <div class="popup-start">
-      <div class="popup-name">🏢 Zima HQ — 3 Old Street</div>
-      <div class="popup-addr">3 Old St, London EC1V 9HL</div>
-      <div class="popup-note">GeoGuessr 3:45pm · Teams depart 4pm sharp. Good luck. 🐔</div>
-      <a class="popup-maps" href="https://maps.google.com/?q=3+Old+Street+London" target="_blank">Open in Maps ↗</a>
-    </div>
-  `);
+  const emojis = ['🍺','🍻','🥃','🍸','🫗','🥂','🍷','🧉','🍶'];
+  function pubIcon(e) {
+    return L.divIcon({
+      html: `<div style="font-size:20px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8));cursor:pointer;">${e}</div>`,
+      iconSize:[24,24], iconAnchor:[12,12], popupAnchor:[0,-12], className:''
+    });
+  }
+  function mkPop(name, addr, url, isHq) {
+    return `<div><div class="pi"><span class="pe">${isHq?'🏢':'🍺'}</span><div class="pn${isHq?' hq':''}">${name}</div><div class="pa">${addr}</div></div><a class="pb${isHq?' hq':''}" href="${url}" target="_blank">Open in Google Maps ↗</a></div>`;
+  }
 
-const pubs = [
-  { name: "Nancy Spains", addr: "128-130 Curtain Rd, EC2A 3AQ", note: "Irish pub. Great pints, live music.", lat: 51.5262601, lng: -0.0801233, maps: "https://maps.google.com/?cid=9827846259040797503" },
-  { name: "The Barley Mow", addr: "127 Curtain Rd, EC2A 3BX", note: "Classic boozer, serving Shoreditch since 1856.", lat: 51.5260916, lng: -0.0804827, maps: "https://maps.google.com/?cid=1505402525139662209" },
-  { name: "Simmons Bar Shoreditch", addr: "104-108 Curtain Rd, EC2A 3AH", note: "Cocktail bar. Teapot sharers, happy hour.", lat: 51.525429, lng: -0.0801166, maps: "https://maps.google.com/?cid=17282701322192453972" },
-  { name: "26 Curtain Road", addr: "26 Curtain Rd, EC2A 3NY", note: "Hidden gem bar. Thu–Sat only.", lat: 51.5228019, lng: -0.0804244, maps: "https://maps.google.com/?cid=11718684897345250368" },
-  { name: "Hidden Grooves", addr: "45 Curtain Rd, EC2A 3PT", note: "Hi-Fi listening bar inside Virgin Hotel.", lat: 51.5238211, lng: -0.0805467, maps: "https://maps.google.com/?cid=8307385148383038884" },
-  { name: "Callooh Callay", addr: "65 Rivington St, EC2A 3QQ", note: "Quirky Shoreditch cocktail institution.", lat: 51.5262908, lng: -0.0798688, maps: "https://maps.google.com/?cid=9827846259040797503" },
-  { name: "The Edge Bar Shoreditch", addr: "23-24 Shoreditch High St, E1 6PG", note: "Huge heated covered beer garden. Tardis vibes.", lat: 51.5223825, lng: -0.0777829, maps: "https://maps.google.com/?cid=6601887695768262032" },
-  { name: "The Crown and Shuttle", addr: "226 Shoreditch High St, E1 6PJ", note: "Big pub on Shoreditch High St.", lat: 51.5224951, lng: -0.0781797, maps: "https://maps.google.com/?cid=13207244472325074559" },
-  { name: "Queen's Head Shoreditch", addr: "222 Shoreditch High St, E1 6PJ", note: "Classic Shoreditch pub, solid beer selection.", lat: 51.5227408, lng: -0.0780131, maps: "https://maps.google.com/?cid=16606181991234520057" },
-  { name: "Seed Library", addr: "100 Shoreditch High St, E1 6JQ", note: "Slick underground cocktail bar. Speakeasy feel.", lat: 51.5254273, lng: -0.0772913, maps: "https://maps.google.com/?cid=8307385148383038884" },
-  { name: "The Shoreditch Arms", addr: "127 Shoreditch High St, E1 6JE", note: "Grade II listed. Good food, great vibe.", lat: 51.526849, lng: -0.078222, maps: "https://maps.google.com/?cid=11902950166503057396" },
-  { name: "Old Street Records", addr: "350-356 Old St, EC1V 9NQ", note: "Live music bar with DJs and pizza.", lat: 51.5267863, lng: -0.0806488, maps: "https://maps.google.com/?cid=10001622910530478164" },
-  { name: "Be At One Shoreditch", addr: "348 Old St, EC1V 9NQ", note: "Cocktail bar. Great atmosphere, opens 4pm.", lat: 51.5267393, lng: -0.0808696, maps: "https://maps.google.com/?cid=5173911305108977224" },
-  { name: "Simmons Bar Old Street", addr: "233a Old St, EC1V 9HE", note: "Cheap happy hour 4–9pm. Great value.", lat: 51.526245, lng: -0.0859789, maps: "https://maps.google.com/?cid=4293972135184019927" },
-  { name: "Three Crowns", addr: "8 East Rd, N1 6AD", note: "Traditional pub. Live music Saturdays.", lat: 51.5271222, lng: -0.0877972, maps: "https://maps.google.com/?cid=7746574568140002639" },
-  { name: "Old Fountain", addr: "3 Baldwin St, EC1V 9NU", note: "Craft pub with Nepalese food. Rooftop terrace.", lat: 51.526986, lng: -0.0890178, maps: "https://maps.google.com/?cid=11160374834519023707" },
-  { name: "The Volley", addr: "211 Old St, EC1V 9NR", note: "Sports pub — booths, big screens, good burgers.", lat: 51.5264561, lng: -0.0889136, maps: "https://maps.google.com/?cid=3581124609667304532" },
-  { name: "Old Street Tavern", addr: "207 Old St, EC1V 9NR", note: "New neighbourhood pub. Great food.", lat: 51.5259491, lng: -0.0886913, maps: "https://maps.google.com/?cid=14081657921412271938" },
-  { name: "Odyssey Bar & Lounge", addr: "1 Hoxton Square, N1 6NU", note: "Hoxton Square. Whisky range, private basement.", lat: 51.5274479, lng: -0.0816895, maps: "https://maps.google.com/?cid=7366705768390790460" },
-  { name: "The Elliot Moose", addr: "36A Hoxton Square, N1 6NN", note: "Canadian-run local gem on Hoxton Square.", lat: 51.5275919, lng: -0.0807372, maps: "https://maps.google.com/?cid=5764000149002571506" },
-  { name: "Colours Hoxton", addr: "2-4 Hoxton Square, N1 6NU", note: "Live music venue and bar on Hoxton Square.", lat: 51.5274738, lng: -0.0817600, maps: "https://maps.google.com/?cid=13943610693512144092" },
-  { name: "The Red Lion", addr: "41 Hoxton St, N1 6NH", note: "4 floors incl rooftop, pool table & foosball.", lat: 51.5281153, lng: -0.0802584, maps: "https://maps.google.com/?cid=3226794525630622743" },
-  { name: "The Macbeth", addr: "70 Hoxton St, N1 6LP", note: "Portuguese small plates. Cult local favourite.", lat: 51.5301406, lng: -0.0801276, maps: "https://maps.google.com/?cid=5095808593210382943" },
-  { name: "Howl At The Moon", addr: "178 Hoxton St, N1 5LH", note: "Holy trinity of Irish stouts: Guinness, Murphy's, Beamish.", lat: 51.5331024, lng: -0.079914, maps: "https://maps.google.com/?cid=18023301250199587735" },
-  { name: "The Hoxton Hound", addr: "397-400 Geffrye St, E2 8HZ", note: "Rum tastings, burgers, great Sunday roasts.", lat: 51.530813, lng: -0.0758146, maps: "https://maps.google.com/?cid=7136822745541626755" },
-  { name: "Owl & Pussycat", addr: "34 Redchurch St, E2 7DP", note: "Redchurch St pub with beer garden upstairs.", lat: 51.5242966, lng: -0.0754871, maps: "https://maps.google.com/?cid=13943610693512144092" },
-  { name: "The Knave of Clubs", addr: "25 Bethnal Grn Rd, E1 6HT", note: "Fantastic rotisserie chicken. Great martinis.", lat: 51.5239873, lng: -0.0742098, maps: "https://maps.google.com/?cid=5095808593210382943" },
-  { name: "Cocktail Trading Co.", addr: "68 Bethnal Grn Rd, E1 6GQ", note: "Retro-game themed cocktails. Brilliant staff.", lat: 51.5243756, lng: -0.0723818, maps: "https://maps.google.com/?cid=3581124609667304532" },
-  { name: "Well & Bucket", addr: "143 Bethnal Grn Rd, E2 7DG", note: "Gastropub. Great Sunday roast, oysters.", lat: 51.5253753, lng: -0.0710489, maps: "https://maps.google.com/?cid=7746574568140002639" },
-  { name: "Rain Dogs Bar", addr: "120 Bethnal Grn Rd, E2 6DG", note: "Indie cocktail bar. Dark, dingy, brilliant.", lat: 51.5247912, lng: -0.0715468, maps: "https://maps.google.com/?cid=11160374834519023707" },
-];
+  L.marker([51.5241,-0.0882],{icon:hqIcon}).addTo(map)
+    .bindPopup(mkPop('Zima HQ — Start Here','3 Old St, London EC1V 9HL','https://maps.google.com/?q=3+Old+Street+London',true),{maxWidth:240});
 
-const emojis = ["🍺","🍻","🥃","🍸","🫗","🍺","🍻","🥃","🍸","🫗","🍺","🍻","🥃","🍸","🫗","🍺","🍻","🥃","🍸","🫗","🍺","🍻","🥃","🍸","🫗","🍺","🍻","🥃","🍸","🫗"];
+  const pubs = [
+    // Shoreditch / Curtain Rd (kept from your list)
+    {name:"26 Curtain Road",        addr:"26 Curtain Rd, EC2A 3NY",         lat:51.5228019, lng:-0.0804244},
+    {name:"The Edge Bar",           addr:"23-24 Shoreditch High St, E1 6PG",lat:51.5223825, lng:-0.0777829},
+    {name:"Crown and Shuttle",      addr:"226 Shoreditch High St, E1 6PJ",  lat:51.5224951, lng:-0.0781797},
+    {name:"Queen's Head",           addr:"222 Shoreditch High St, E1 6PJ",  lat:51.5227408, lng:-0.0780131},
+    {name:"The Shoreditch Arms",    addr:"127 Shoreditch High St, E1 6JE",  lat:51.526849,  lng:-0.078222},
+    {name:"Three Crowns",           addr:"8 East Rd, N1 6AD",               lat:51.5271222, lng:-0.0877972},
+    {name:"Old Fountain",           addr:"3 Baldwin St, EC1V 9NU",          lat:51.526986,  lng:-0.0890178},
+    {name:"Old Street Tavern",      addr:"207 Old St, EC1V 9NR",            lat:51.5259491, lng:-0.0886913},
+    {name:"The Red Lion",           addr:"41 Hoxton St, N1 6NH",            lat:51.5281153, lng:-0.0802584},
+    {name:"The Macbeth",            addr:"70 Hoxton St, N1 6LP",            lat:51.5301406, lng:-0.0801276},
+    {name:"Howl At The Moon",       addr:"178 Hoxton St, N1 5LH",           lat:51.5331024, lng:-0.079914},
+    {name:"The Hoxton Hound",       addr:"397-400 Geffrye St, E2 8HZ",      lat:51.530813,  lng:-0.0758146},
+    {name:"Owl & Pussycat",         addr:"34 Redchurch St, E2 7DP",         lat:51.5242966, lng:-0.0754871},
+    {name:"The Knave of Clubs",     addr:"25 Bethnal Grn Rd, E1 6HT",       lat:51.5239873, lng:-0.0742098},
+    {name:"Well & Bucket",          addr:"143 Bethnal Grn Rd, E2 7DG",      lat:51.5253753, lng:-0.0710489},
+    {name:"Strongroom Bar",         addr:"120-124 Curtain Rd, EC2A 3SQ",    lat:51.5248,    lng:-0.0797},
+    // From your new list
+    {name:"The Griffin",            addr:"93 Leonard St, EC2A 4RD",         lat:51.5247617, lng:-0.0820457},
+    {name:"The Fox",                addr:"28 Paul St, EC2A 4LB",            lat:51.5233998, lng:-0.0841981},
+    {name:"Old King's Head",        addr:"28 Holywell Row, EC2A 4JB",       lat:51.523143,  lng:-0.082333},
+    {name:"Royal Star",             addr:"220 City Rd, EC1V 2PN",           lat:51.5283333, lng:-0.0925},
+    {name:"Whitecross Tap",         addr:"142-146 Whitecross St, EC1Y 8QJ", lat:51.5241394, lng:-0.0935088},
+    {name:"Artillery Arms",         addr:"102 Bunhill Row, EC1Y 8ND",       lat:51.5234018, lng:-0.0900568},
+    {name:"Britannia",              addr:"94 Ironmonger Row, EC1V 3QR",     lat:51.5273331, lng:-0.0944838},
+    {name:"The Angel",              addr:"73 City Rd, EC1Y 1BD",            lat:51.5246719, lng:-0.0873842},
+    {name:"Great Beyond Taproom",   addr:"417 Union Walk, E2 8HP",          lat:51.529329,  lng:-0.0768342},
+    // New west ones
+    {name:"The Sekforde",           addr:"34 Sekforde St, EC1R 0HA",        lat:51.5243323, lng:-0.1044342},
+    {name:"The Slaughtered Lamb",   addr:"34-35 Great Sutton St, EC1V 0DX", lat:51.5233528, lng:-0.1011944},
+    {name:"Fox & Anchor",           addr:"115 Charterhouse St, EC1M 6AA",   lat:51.5204281, lng:-0.1006569},
+    {name:"The Old Ivy House",      addr:"166 Goswell Rd, EC1V 7DT",        lat:51.5258376, lng:-0.0996535},
+    {name:"The Sutton Arms",        addr:"16 Great Sutton St, EC1V 0DH",    lat:51.5233532, lng:-0.1003554},
+    {name:"The Crown Tavern",       addr:"43 Clerkenwell Grn, EC1R 0EG",    lat:51.5232305, lng:-0.1052119},
+    {name:"The Windmill",           addr:"27 Tabernacle St, EC2A 4DE",      lat:51.5229,    lng:-0.0854},
+  ];
 
-pubs.forEach((pub, i) => {
-  const icon = pubIcon(emojis[i % emojis.length]);
-  L.marker([pub.lat, pub.lng], { icon })
-    .addTo(map)
-    .bindPopup(`
-      <div>
-        <div class="popup-name">${pub.name}</div>
-        <div class="popup-addr">${pub.addr}</div>
-        <div class="popup-note">${pub.note}</div>
-        <a class="popup-maps" href="${pub.maps}" target="_blank">Open in Maps ↗</a>
-      </div>
-    `, { maxWidth: 240 });
+  document.getElementById('pc').textContent = `🍺 ${pubs.length} PUBS`;
+
+  pubs.forEach((pub, i) => {
+    const e = emojis[i % emojis.length];
+    const url = `https://maps.google.com/?q=${encodeURIComponent(pub.name+' '+pub.addr)}`;
+    L.marker([pub.lat,pub.lng],{icon:pubIcon(e)}).addTo(map)
+      .bindPopup(mkPop(pub.name,pub.addr,url,false),{maxWidth:240});
+  });
 });
-}); // end window.load
 </script>
 </body>
 </html>
